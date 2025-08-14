@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>青鬼から逃げろ！（画像版）</title>
+<style>
+body { margin:0; background:#222; text-align:center; color:white; font-family:sans-serif; }
+canvas { background:#000; display:block; margin:20px auto; border:2px solid #fff; touch-action: none; }
+</style>
+</head>
+<body>
+<h1>青鬼から逃げろ！（画像版）</h1>
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// プレイヤー
+const player = { x:100, y:100, width:30, height:30, speed:5, color:'yellow' };
+
+// 青鬼（画像）
+const oniImg = new Image();
+oniImg.src = '青鬼.png'; // stage37367_1.jpg
+const oni = { x:700, y:500, width:80, height:120, speed:2 };
+
+// タッチ操作
+let touchPos = null;
+canvas.addEventListener('touchstart', e=>{
+  const rect = canvas.getBoundingClientRect();
+  touchPos = { x:e.touches[0].clientX - rect.left, y:e.touches[0].clientY - rect.top };
+});
+canvas.addEventListener('touchmove', e=>{
+  const rect = canvas.getBoundingClientRect();
+  touchPos = { x:e.touches[0].clientX - rect.left, y:e.touches[0].clientY - rect.top };
+});
+canvas.addEventListener('touchend', e=>{ touchPos=null; });
+
+// 衝突判定
+function checkCollision(a,b){
+  return a.x < b.x+b.width && a.x+a.width > b.x &&
+         a.y < b.y+b.height && a.y+a.height > b.y;
+}
+
+// ゲームループ
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // プレイヤー移動
+  if(touchPos){
+    let dx = touchPos.x - (player.x + player.width/2);
+    let dy = touchPos.y - (player.y + player.height/2);
+    let dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist > player.speed){
+      player.x += player.speed * dx / dist;
+      player.y += player.speed * dy / dist;
+    } else {
+      player.x += dx;
+      player.y += dy;
+    }
+  }
+
+  // 青鬼移動（プレイヤーに向かう）
+  let dx = player.x - oni.x;
+  let dy = player.y - oni.y;
+  let dist = Math.sqrt(dx*dx + dy*dy);
+  if(dist > 0){
+    oni.x += oni.speed * dx / dist;
+    oni.y += oni.speed * dy / dist;
+  }
+
+  // 描画
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+
+  ctx.drawImage(oniImg, oni.x, oni.y, oni.width, oni.height);
+
+  // 衝突判定
+  if(checkCollision(player, oni)){
+    alert('ゲームオーバー！');
+    document.location.reload();
+  }
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+</body>
+</html>
